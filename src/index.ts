@@ -90,6 +90,18 @@ export interface LlamaModel {
 	owned_by?: string;
 	/** Gufo: context length at top level. */
 	context_length?: number;
+	/**
+	 * Input modalities the server reports for this model. llama-swap echoes
+	 * what the engine declared for itself, or what the entry's `capabilities`
+	 * block asserts; a plain llama.cpp `/v1/models` listing carries neither.
+	 */
+	architecture?: {
+		input_modalities?: string[];
+	};
+	/** llama-swap's capabilities block, e.g. `{ vision: true }`. */
+	capabilities?: {
+		vision?: boolean;
+	};
 	meta?: {
 		n_ctx?: number;
 		n_ctx_train?: number;
@@ -337,6 +349,19 @@ function displayLabel(basename_: string, quant: string | null | undefined): stri
 	return quant ? `${basename_} (${quant})` : basename_;
 }
 
+/**
+ * Input modalities a model listing declares. Image input is opt-in per model:
+ * it arrives as `architecture.input_modalities` containing `"image"`, or as
+ * `capabilities.vision` (both llama-swap shapes). Everything else — a plain
+ * llama.cpp listing, an audio-input model — stays text-only.
+ */
+function modelInputs(model: LlamaModel): ("text" | "image")[] {
+	if (model.capabilities?.vision === true) return ["text", "image"];
+	const modalities = model.architecture?.input_modalities;
+	if (Array.isArray(modalities) && modalities.includes("image")) return ["text", "image"];
+	return ["text"];
+}
+
 export function toModelConfig(server: LlamaServer, model: LlamaModel): ProviderModelConfig {
 	const name = basename(model.id);
 	// meta.ftype from llama.cpp, or extract from model ID as fallback (Gufo).
@@ -353,7 +378,7 @@ export function toModelConfig(server: LlamaServer, model: LlamaModel): ProviderM
 		name: `${server.name} / ${displayName}`,
 		api: "openai-completions",
 		baseUrl: getInferenceUrl(server),
-		input: ["text"],
+		input: modelInputs(model),
 		reasoning: false,
 		contextWindow: ctxOverride ?? ctxSize ?? DEFAULT_CONTEXT_WINDOW,
 		maxTokens: ctxOverride ?? ctxSize ?? DEFAULT_MAX_TOKENS,

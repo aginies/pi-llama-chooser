@@ -397,6 +397,36 @@ describe("toModelConfig", () => {
 		expect(config.reasoning).toBe(false);
 	});
 
+	it("reports image input when the listing declares input_modalities", async () => {
+		const { toModelConfig } = await loadModule();
+		const visionModel: LlamaModel = {
+			id: "gufo-qwen4-35b-a3b",
+			architecture: { input_modalities: ["text", "image"] },
+		};
+		const config = asChatConfig(toModelConfig(server, visionModel));
+		expect(config.input).toEqual(["text", "image"]);
+	});
+
+	it("reports image input from capabilities.vision alone", async () => {
+		const { toModelConfig } = await loadModule();
+		const visionModel: LlamaModel = {
+			id: "Inkling-2-Mini",
+			capabilities: { vision: true },
+		};
+		const config = asChatConfig(toModelConfig(server, visionModel));
+		expect(config.input).toEqual(["text", "image"]);
+	});
+
+	it("does not enable image input for audio-input models", async () => {
+		const { toModelConfig } = await loadModule();
+		const audioModel: LlamaModel = {
+			id: "qwen3-asr",
+			architecture: { input_modalities: ["audio"] },
+		};
+		const config = asChatConfig(toModelConfig(server, audioModel));
+		expect(config.input).toEqual(["text"]);
+	});
+
 	it("uses contextOverride when set", async () => {
 		const { toModelConfig } = await loadModule();
 		const serverWithOverride: LlamaServer = { ...server, contextOverride: 8192 };

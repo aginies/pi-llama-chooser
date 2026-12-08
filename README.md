@@ -50,6 +50,8 @@ Run `/llama-chooser config` to open a menu:
 
 Enabled servers' models appear under the **Llama Chooser** provider in `/model`. Each entry is named `<server> / <model basename> (<quant>)`, e.g. `myServer / Qwen2.5 (Q6_K)`, so when the same model is loaded on two machines you get two rows and pick the one you want to answer.
 
+Entries whose listing declares image input — `architecture.input_modalities` containing `"image"`, or `capabilities.vision: true`, the shapes llama-swap reports — accept image attachments. Listings without those fields (plain llama.cpp) stay text-only.
+
 If you would rather have a single row per model with automatic failover, run:
 
 ```bash
