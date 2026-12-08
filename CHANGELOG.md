@@ -5,6 +5,12 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Added
+
+- **Image input is detected from the server listing** — when `/v1/models` reports `architecture.input_modalities` containing `"image"` or `capabilities.vision: true` (the shapes llama-swap serves), the catalog entry declares image input instead of the previous hardcoded text-only. Plain llama.cpp listings, which carry neither field, are unchanged.
+
 ## [0.7.1] — 2026-10-29
 
 ### Added
